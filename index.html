@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Voice Assistant</title>
+    <link rel="stylesheet" href="index.css" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/icon?family=Material+Icons"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/genai": "https://esm.sh/@google/genai@^0.8.0",
+          "marked": "https://esm.sh/marked@^15.0.8"
+        }
+      }
+    </script>
+    <script type="module" src="index.tsx"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Voice Assistant</h1>
+      <p class="description">
+        For clearer communication. Speak naturally, and we'll help refine your
+        words.
+      </p>
+      <div class="recorder">
+        <button id="record-button" aria-label="Start recording">
+          <i class="material-icons">mic</i>
+        </button>
+        <p id="recorder-status">Tap the microphone to start speaking</p>
+      </div>
+      <div id="output" class="hidden">
+        <h2>Your raw transcript:</h2>
+        <div id="transcript-output" class="output-box" aria-live="polite"></div>
+
+        <h2>Analysis:</h2>
+        <div id="gemini-output" class="output-box loading" aria-live="polite">
+            <div class="placeholder">Thinking...</div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
