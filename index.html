@@ -21,9 +21,31 @@
     <main>
       <h1>Voice Assistant</h1>
       <p class="description">
-        For clearer communication. Speak naturally, and we'll help refine your
-        words.
+        For clearer communication. Speak naturally, and we'll help refine and
+        translate your words.
       </p>
+      <div class="language-selectors">
+        <div class="selector-group">
+          <label for="input-language">Speak in:</label>
+          <select id="input-language">
+            <option value="en-US" selected>English (US)</option>
+            <option value="he-IL" selected>עברית (ישראל)</option>
+            <option value="ar-EG" selected>العربية (مصر)</option>
+            <option value="es-ES" selected>Español (España)</option>
+            <option value="fr-FR" selected>Français (France)</option>
+          </select>
+        </div>
+        <div class="selector-group">
+          <label for="output-language">Translate to:</label>
+          <select id="output-language">
+           <option value="en-US" selected>English (US)</option>
+            <option value="he-IL" selected>עברית (ישראל)</option>
+            <option value="ar-EG" selected>العربية (مصر)</option>
+            <option value="es-ES" selected>Español (España)</option>
+            <option value="fr-FR" selected>Français (France)</option>
+          </select>
+        </div>
+      </div>
       <div class="recorder">
         <button id="record-button" aria-label="Start recording">
           <i class="material-icons">mic</i>
@@ -32,10 +54,10 @@
       </div>
       <div id="output" class="hidden">
         <h2>Your raw transcript:</h2>
-        <div id="transcript-output" class="output-box" aria-live="polite"></div>
+        <div id="transcript-output" class="output-box" aria-live="polite" dir="auto"></div>
 
-        <h2>Analysis:</h2>
-        <div id="gemini-output" class="output-box loading" aria-live="polite">
+        <h2>Gemini Assistant:</h2>
+        <div id="gemini-output" class="output-box loading" aria-live="polite" dir="auto">
             <div class="placeholder">Thinking...</div>
         </div>
       </div>

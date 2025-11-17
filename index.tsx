@@ -13,6 +13,8 @@ const recorderStatus = document.getElementById('recorder-status') as HTMLParagra
 const outputContainer = document.getElementById('output') as HTMLDivElement;
 const transcriptOutput = document.getElementById('transcript-output') as HTMLDivElement;
 const geminiOutput = document.getElementById('gemini-output') as HTMLDivElement;
+const inputLanguageSelect = document.getElementById('input-language') as HTMLSelectElement;
+const outputLanguageSelect = document.getElementById('output-language') as HTMLSelectElement;
 
 // --- State ---
 let isRecording = false;
@@ -84,7 +86,7 @@ if (SpeechRecognition) {
 
 
 /**
- * Calls the Gemini API to analyze and enhance the user's speech.
+ * Calls the Gemini API to analyze, enhance, and translate the user's speech.
  * @param text The raw transcript from speech recognition.
  */
 async function analyzeTextWithGemini(text: string) {
@@ -93,44 +95,71 @@ async function analyzeTextWithGemini(text: string) {
   geminiOutput.innerHTML = `<div class="placeholder">Analyzing your speech...</div>`;
   transcriptOutput.innerHTML = text; // Show final clean transcript
 
+  const outputLanguageName = outputLanguageSelect.options[outputLanguageSelect.selectedIndex].text;
+  const shouldTranslate = inputLanguageSelect.value !== outputLanguageSelect.value;
+  
+  let prompt = `You are an expert communication assistant for users with speech disabilities. Your goal is to make their spoken words clear and easy to understand in written form. A user will provide a raw text transcript of their speech, which may lack clear punctuation or intonation.
+Your task is to:
+1.  Add appropriate punctuation (commas, periods, question marks, etc.) to reflect a natural and clear sentence structure.
+2.  Correct any minor grammatical errors.
+3.  Analyze the likely tone of the message (e.g., friendly, inquisitive, assertive, happy).`;
+  
+  if (shouldTranslate) {
+    prompt += `\n4. Translate the enhanced text into ${outputLanguageName}.`;
+  }
+  
+  prompt += `\n\nHere is the user's raw transcript: "${text}"`;
+
+  const responseSchema: any = {
+    type: Type.OBJECT,
+    properties: {
+      enhancedText: {
+        type: Type.STRING,
+        description: 'The corrected and punctuated version of the text in the original language.'
+      },
+      toneAnalysis: {
+        type: Type.STRING,
+        description: 'A brief, helpful description of the tone.'
+      }
+    }
+  };
+  
+  if (shouldTranslate) {
+    responseSchema.properties.translatedText = {
+      type: Type.STRING,
+      description: `The enhanced text translated into ${outputLanguageName}.`
+    };
+  }
+
+
   try {
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
-      contents: `You are an expert communication assistant for users with speech disabilities. Your goal is to make their spoken words clear and easy to understand in written form. A user will provide a raw text transcript of their speech, which may lack clear punctuation or intonation.
-      Your task is to:
-      1.  Add appropriate punctuation (commas, periods, question marks, etc.) to reflect a natural and clear sentence structure.
-      2.  Correct any minor grammatical errors.
-      3.  Analyze the likely tone of the message (e.g., friendly, inquisitive, assertive, happy).
-      
-      Here is the user's raw transcript: "${text}"`,
+      contents: prompt,
       config: {
         responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            enhancedText: {
-              type: Type.STRING,
-              description: 'The corrected and punctuated version of the text.'
-            },
-            toneAnalysis: {
-              type: Type.STRING,
-              description: 'A brief, helpful description of the tone.'
-            }
-          }
-        }
+        responseSchema: responseSchema
       }
     });
 
     const jsonString = response.text;
     const result = JSON.parse(jsonString);
 
-    const formattedOutput = `
+    let formattedOutput = `
         <p><strong>Enhanced Text:</strong></p>
         <p>${result.enhancedText}</p>
         <br>
         <p><strong>Tone Analysis:</strong></p>
         <p>${result.toneAnalysis}</p>
     `;
+
+    if (result.translatedText) {
+        formattedOutput += `
+            <br>
+            <p><strong>Translation (${outputLanguageName}):</strong></p>
+            <p>${result.translatedText}</p>
+        `;
+    }
 
     geminiOutput.classList.remove('loading');
     geminiOutput.innerHTML = await marked.parse(formattedOutput);
@@ -154,6 +183,7 @@ function toggleRecording() {
     transcriptOutput.textContent = '';
     geminiOutput.innerHTML = '';
     outputContainer.classList.add('hidden');
+    recognition.lang = inputLanguageSelect.value;
     recognition.start();
   }
 }

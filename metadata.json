@@ -1,6 +1,6 @@
 {
-  "name": "Voice Assistant",
-  "description": "A voice translator to help people with speech disabilities communicate more clearly.",
+  "name": "My Voice",
+  "description": "A voice translator to help me learn Hebrew.",
   "requestFramePermissions": [
     "microphone"
   ]
